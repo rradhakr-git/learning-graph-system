@@ -1,0 +1,16 @@
+{
+  "student_id": "default",
+  "mastery": {
+    "variables": 1.0,
+    "data_types": 1.0,
+    "operators": 0.8,
+    "expressions": 0.5,
+    "strings": 0.3
+  },
+  "created_at": "2025-01-01T00:00:00Z",
+  "last_updated": "2025-01-01T00:00:00Z",
+  "settings": {
+    "mastery_threshold": 0.8,
+    "sort_strategy": "default"
+  }
+}

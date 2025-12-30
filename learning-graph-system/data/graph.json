@@ -1,0 +1,391 @@
+{
+  "metadata": {
+    "title": "Programming Fundamentals",
+    "description": "A learning graph covering core programming concepts from variables to object-oriented programming",
+    "version": "1.0.0",
+    "domain": "Computer Science - Programming",
+    "author_note": "This graph was designed to show prerequisite relationships between programming concepts. LLMs may be used to GENERATE this graph structure offline, but all runtime navigation is deterministic."
+  },
+  "nodes": [
+    {
+      "id": "variables",
+      "label": "Variables",
+      "description": "Named containers that store data values. Variables have a name, type, and value that can change during program execution.",
+      "difficulty": 1,
+      "tags": ["basics", "data"]
+    },
+    {
+      "id": "data_types",
+      "label": "Data Types",
+      "description": "Categories of data that define what operations can be performed. Common types include integers, floats, strings, and booleans.",
+      "difficulty": 1,
+      "tags": ["basics", "data"]
+    },
+    {
+      "id": "operators",
+      "label": "Operators",
+      "description": "Symbols that perform operations on values. Includes arithmetic (+, -, *, /), comparison (==, <, >), and logical (and, or, not) operators.",
+      "difficulty": 1,
+      "tags": ["basics", "expressions"]
+    },
+    {
+      "id": "expressions",
+      "label": "Expressions",
+      "description": "Combinations of values, variables, and operators that evaluate to a single value. For example: 2 + 3 * x",
+      "difficulty": 2,
+      "tags": ["basics", "expressions"]
+    },
+    {
+      "id": "conditionals",
+      "label": "Conditionals",
+      "description": "Control structures that execute different code based on whether a condition is true or false. Includes if, else, and elif statements.",
+      "difficulty": 2,
+      "tags": ["control-flow", "logic"]
+    },
+    {
+      "id": "loops",
+      "label": "Loops",
+      "description": "Control structures that repeat code execution. Includes for loops (iterate a known number of times) and while loops (iterate until condition is false).",
+      "difficulty": 2,
+      "tags": ["control-flow", "iteration"]
+    },
+    {
+      "id": "arrays",
+      "label": "Arrays/Lists",
+      "description": "Ordered collections of elements accessed by index. Arrays store multiple values of the same type in contiguous memory.",
+      "difficulty": 2,
+      "tags": ["data-structures", "collections"]
+    },
+    {
+      "id": "functions",
+      "label": "Functions",
+      "description": "Reusable blocks of code that perform a specific task. Functions can accept parameters and return values.",
+      "difficulty": 3,
+      "tags": ["modularity", "abstraction"]
+    },
+    {
+      "id": "parameters",
+      "label": "Parameters & Arguments",
+      "description": "Parameters are variables in function definitions. Arguments are actual values passed when calling functions.",
+      "difficulty": 3,
+      "tags": ["functions", "data"]
+    },
+    {
+      "id": "return_values",
+      "label": "Return Values",
+      "description": "Values that functions send back to the caller. Functions can return any data type or nothing (void/None).",
+      "difficulty": 3,
+      "tags": ["functions", "data"]
+    },
+    {
+      "id": "scope",
+      "label": "Variable Scope",
+      "description": "The region of code where a variable is accessible. Includes local scope (inside functions) and global scope (accessible everywhere).",
+      "difficulty": 3,
+      "tags": ["functions", "variables"]
+    },
+    {
+      "id": "strings",
+      "label": "String Operations",
+      "description": "Operations on text data including concatenation, slicing, searching, and formatting. Strings are sequences of characters.",
+      "difficulty": 2,
+      "tags": ["data", "text"]
+    },
+    {
+      "id": "dictionaries",
+      "label": "Dictionaries/Maps",
+      "description": "Collections of key-value pairs. Keys must be unique and are used to look up associated values efficiently.",
+      "difficulty": 3,
+      "tags": ["data-structures", "collections"]
+    },
+    {
+      "id": "file_io",
+      "label": "File I/O",
+      "description": "Reading from and writing to files. Includes opening, reading, writing, and closing files properly.",
+      "difficulty": 3,
+      "tags": ["io", "persistence"]
+    },
+    {
+      "id": "error_handling",
+      "label": "Error Handling",
+      "description": "Techniques to gracefully handle runtime errors using try-except blocks. Prevents program crashes from unexpected situations.",
+      "difficulty": 3,
+      "tags": ["robustness", "debugging"]
+    },
+    {
+      "id": "recursion",
+      "label": "Recursion",
+      "description": "A technique where a function calls itself to solve smaller instances of a problem. Requires a base case to stop.",
+      "difficulty": 4,
+      "tags": ["functions", "algorithms"]
+    },
+    {
+      "id": "classes",
+      "label": "Classes",
+      "description": "Blueprints for creating objects. Classes define attributes (data) and methods (functions) that objects will have.",
+      "difficulty": 4,
+      "tags": ["oop", "abstraction"]
+    },
+    {
+      "id": "objects",
+      "label": "Objects & Instances",
+      "description": "Instances created from classes. Each object has its own copy of attributes but shares method definitions.",
+      "difficulty": 4,
+      "tags": ["oop", "data"]
+    },
+    {
+      "id": "methods",
+      "label": "Methods",
+      "description": "Functions defined inside classes that operate on object data. Methods receive 'self' as their first parameter.",
+      "difficulty": 4,
+      "tags": ["oop", "functions"]
+    },
+    {
+      "id": "constructors",
+      "label": "Constructors",
+      "description": "Special methods called when creating new objects. Used to initialize object attributes with starting values.",
+      "difficulty": 4,
+      "tags": ["oop", "initialization"]
+    },
+    {
+      "id": "inheritance",
+      "label": "Inheritance",
+      "description": "A mechanism where a new class inherits attributes and methods from an existing class, enabling code reuse.",
+      "difficulty": 5,
+      "tags": ["oop", "reuse"]
+    },
+    {
+      "id": "encapsulation",
+      "label": "Encapsulation",
+      "description": "Bundling data and methods together and restricting direct access to some components. Uses public/private access modifiers.",
+      "difficulty": 5,
+      "tags": ["oop", "design"]
+    },
+    {
+      "id": "polymorphism",
+      "label": "Polymorphism",
+      "description": "The ability for different classes to be treated as instances of the same class through inheritance. Same method name, different behaviors.",
+      "difficulty": 5,
+      "tags": ["oop", "design"]
+    },
+    {
+      "id": "modules",
+      "label": "Modules & Imports",
+      "description": "Files containing Python code that can be imported and reused. Helps organize code into logical units.",
+      "difficulty": 3,
+      "tags": ["modularity", "organization"]
+    }
+  ],
+  "edges": [
+    {
+      "from": "variables",
+      "to": "expressions",
+      "type": "requires"
+    },
+    {
+      "from": "data_types",
+      "to": "expressions",
+      "type": "requires"
+    },
+    {
+      "from": "operators",
+      "to": "expressions",
+      "type": "requires"
+    },
+    {
+      "from": "expressions",
+      "to": "conditionals",
+      "type": "requires"
+    },
+    {
+      "from": "expressions",
+      "to": "loops",
+      "type": "requires"
+    },
+    {
+      "from": "variables",
+      "to": "arrays",
+      "type": "requires"
+    },
+    {
+      "from": "data_types",
+      "to": "arrays",
+      "type": "requires"
+    },
+    {
+      "from": "loops",
+      "to": "arrays",
+      "type": "requires"
+    },
+    {
+      "from": "data_types",
+      "to": "strings",
+      "type": "requires"
+    },
+    {
+      "from": "variables",
+      "to": "strings",
+      "type": "requires"
+    },
+    {
+      "from": "conditionals",
+      "to": "functions",
+      "type": "requires"
+    },
+    {
+      "from": "loops",
+      "to": "functions",
+      "type": "requires"
+    },
+    {
+      "from": "variables",
+      "to": "functions",
+      "type": "requires"
+    },
+    {
+      "from": "functions",
+      "to": "parameters",
+      "type": "requires"
+    },
+    {
+      "from": "functions",
+      "to": "return_values",
+      "type": "requires"
+    },
+    {
+      "from": "variables",
+      "to": "scope",
+      "type": "requires"
+    },
+    {
+      "from": "functions",
+      "to": "scope",
+      "type": "requires"
+    },
+    {
+      "from": "arrays",
+      "to": "dictionaries",
+      "type": "requires"
+    },
+    {
+      "from": "strings",
+      "to": "dictionaries",
+      "type": "requires"
+    },
+    {
+      "from": "functions",
+      "to": "file_io",
+      "type": "requires"
+    },
+    {
+      "from": "strings",
+      "to": "file_io",
+      "type": "requires"
+    },
+    {
+      "from": "functions",
+      "to": "error_handling",
+      "type": "requires"
+    },
+    {
+      "from": "conditionals",
+      "to": "error_handling",
+      "type": "requires"
+    },
+    {
+      "from": "functions",
+      "to": "recursion",
+      "type": "requires"
+    },
+    {
+      "from": "return_values",
+      "to": "recursion",
+      "type": "requires"
+    },
+    {
+      "from": "conditionals",
+      "to": "recursion",
+      "type": "requires"
+    },
+    {
+      "from": "functions",
+      "to": "classes",
+      "type": "requires"
+    },
+    {
+      "from": "dictionaries",
+      "to": "classes",
+      "type": "requires"
+    },
+    {
+      "from": "scope",
+      "to": "classes",
+      "type": "requires"
+    },
+    {
+      "from": "classes",
+      "to": "objects",
+      "type": "requires"
+    },
+    {
+      "from": "classes",
+      "to": "methods",
+      "type": "requires"
+    },
+    {
+      "from": "functions",
+      "to": "methods",
+      "type": "requires"
+    },
+    {
+      "from": "objects",
+      "to": "constructors",
+      "type": "requires"
+    },
+    {
+      "from": "methods",
+      "to": "constructors",
+      "type": "requires"
+    },
+    {
+      "from": "classes",
+      "to": "inheritance",
+      "type": "requires"
+    },
+    {
+      "from": "constructors",
+      "to": "inheritance",
+      "type": "requires"
+    },
+    {
+      "from": "classes",
+      "to": "encapsulation",
+      "type": "requires"
+    },
+    {
+      "from": "methods",
+      "to": "encapsulation",
+      "type": "requires"
+    },
+    {
+      "from": "inheritance",
+      "to": "polymorphism",
+      "type": "requires"
+    },
+    {
+      "from": "methods",
+      "to": "polymorphism",
+      "type": "requires"
+    },
+    {
+      "from": "functions",
+      "to": "modules",
+      "type": "requires"
+    },
+    {
+      "from": "scope",
+      "to": "modules",
+      "type": "requires"
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Graph System</title>
+    
+    <!-- 
+        LEARNING GRAPH SYSTEM
+        
+        PEDAGOGICAL PHILOSOPHY:
+        This system uses a Learning Graph (directed concept dependency graph)
+        as the PRIMARY artifact for education. Content is a VIEW over the graph.
+        
+        LLM CONSTRAINTS:
+        - LLMs are used ONLY to generate graphs (offline authoring)
+        - All runtime learning path logic is DETERMINISTIC graph traversal
+        - NO AI recommendations, rankings, or inference at runtime
+        
+        This enables MIT-caliber pedagogy at near-zero marginal cost.
+    -->
+    
+    <!-- Cytoscape.js for graph visualization -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.28.1/cytoscape.min.js"></script>
+    
+    <!-- Dagre layout for hierarchical graphs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dagre/0.8.5/dagre.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/cytoscape-dagre@2.5.0/cytoscape-dagre.min.js"></script>
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <h1>📚 Learning Graph System</h1>
+            <p class="subtitle">Deterministic learning paths • No AI inference • Pure graph traversal</p>
+        </header>
+        
+        <!-- Cycle Warning (hidden by default) -->
+        <div id="cycle-warning" class="cycle-warning hidden"></div>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Left Panel: Graph Visualization -->
+            <section class="graph-section">
+                <div class="graph-controls">
+                    <div class="control-group">
+                        <label for="graph-select">Domain:</label>
+                        <select id="graph-select">
+                            <option value="data/graph.json">Programming Basics</option>
+                            <option value="data/ml-graph.json">Machine Learning</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="layout-select">Layout:</label>
+                        <select id="layout-select">
+                            <option value="dagre">Dagre (Hierarchical)</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <button id="fit-btn" class="btn btn-secondary" title="Fit to view">
+                            ⊡ Fit
+                        </button>
+                    </div>
+                </div>
+                <div id="graph-container"></div>
+                <div class="graph-legend">
+                    <div class="legend-item">
+                        <span class="legend-color mastered"></span>
+                        <span>Mastered</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color frontier"></span>
+                        <span>Ready to Learn</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color in-progress"></span>
+                        <span>In Progress</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color blocked"></span>
+                        <span>Blocked</span>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Right Panel: Details & Controls -->
+            <aside class="sidebar">
+                <!-- Progress Stats -->
+                <div class="panel stats-panel" id="stats-panel">
+                    <h2>📊 Progress</h2>
+                    <div class="stats-grid">
+                        <div class="stat">
+                            <div class="stat-value" id="mastered-concepts">0</div>
+                            <div class="stat-label">Mastered</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="frontier-concepts">0</div>
+                            <div class="stat-label">Ready</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="total-concepts">0</div>
+                            <div class="stat-label">Total</div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progress-bar"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span id="progress-percent">0%</span> Complete
+                    </div>
+                </div>
+                
+                <!-- Settings -->
+                <div class="panel settings-panel">
+                    <h2>⚙️ Settings</h2>
+                    <div class="setting-row">
+                        <label for="threshold-slider">Mastery Threshold:</label>
+                        <div class="slider-group">
+                            <input type="range" id="threshold-slider" min="0" max="1" step="0.1" value="0.8">
+                            <span id="threshold-value">0.8</span>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <label for="sort-select">Path Sort Order:</label>
+                        <select id="sort-select">
+                            <option value="default">Alphabetical</option>
+                            <option value="difficulty-asc">Easiest First</option>
+                            <option value="difficulty-desc">Hardest First</option>
+                        </select>
+                    </div>
+                    <div class="button-row">
+                        <button id="reset-btn" class="btn btn-danger">Reset Progress</button>
+                        <button id="export-btn" class="btn btn-secondary">Export Data</button>
+                    </div>
+                </div>
+                
+                <!-- Frontier List -->
+                <div class="panel frontier-panel">
+                    <h2>🎯 Ready to Learn</h2>
+                    <p class="panel-description">Concepts with all prerequisites met:</p>
+                    <div id="frontier-list" class="frontier-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+                
+                <!-- Concept Detail Panel (hidden by default) -->
+                <div id="concept-panel" class="panel concept-panel hidden">
+                    <h2 id="concept-title">Concept Name</h2>
+                    <span id="concept-state" class="state-badge">State</span>
+                    <p id="concept-description" class="concept-description">Description</p>
+                    
+                    <div class="concept-meta">
+                        <div class="meta-row">
+                            <span class="meta-label">Difficulty:</span>
+                            <span id="concept-difficulty">★★★☆☆</span>
+                        </div>
+                        <div class="meta-row">
+                            <span class="meta-label">Tags:</span>
+                            <span id="concept-tags">tag1, tag2</span>
+                        </div>
+                    </div>
+                    
+                    <div class="concept-relations">
+                        <div class="relation-group">
+                            <h4>Prerequisites:</h4>
+                            <div id="concept-prereqs" class="tag-list">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                        <div class="relation-group">
+                            <h4>Unlocks:</h4>
+                            <div id="concept-unlocks" class="tag-list">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mastery-control">
+                        <label for="mastery-slider">Your Mastery:</label>
+                        <div class="slider-group">
+                            <input type="range" id="mastery-slider" min="0" max="1" step="0.1" value="0">
+                            <span id="mastery-value">0.0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="concept-actions">
+                        <button id="toggle-mastery-btn" class="btn btn-primary">Mark as Learned</button>
+                        <button id="learning-path-btn" class="btn btn-secondary">Show Learning Path</button>
+                    </div>
+                </div>
+                
+                <!-- Learning Path Panel (hidden by default) -->
+                <div id="learning-path-panel" class="panel learning-path-panel hidden">
+                    <div class="panel-header">
+                        <h2>📍 Learning Path</h2>
+                        <button id="close-learning-path" class="btn-close">×</button>
+                    </div>
+                    <p class="panel-description">
+                        Deterministic sequence based on prerequisites:
+                    </p>
+                    <div id="learning-path-list" class="learning-path-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </aside>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>
+                <strong>Learning Graph System</strong> • 
+                Graph-first education • 
+                <a href="author.html">✏️ Authoring Tool</a> •
+                <a href="docs/AUTHORING_GUIDE.md" target="_blank">Documentation</a>
+            </p>
+            <p class="disclaimer">
+                ⚠️ LLMs are used ONLY for graph authoring. All runtime paths are deterministic graph traversal.
+            </p>
+        </footer>
+    </div>
+    
+    <!-- Application Scripts (order matters) -->
+    <script src="js/graph-algorithms.js"></script>
+    <script src="js/student-model.js"></script>
+    <script src="js/visualization.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

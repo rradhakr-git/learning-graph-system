@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Graph Authoring Tool</title>
+    
+    <!-- Cytoscape.js for graph visualization -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.28.1/cytoscape.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dagre/0.8.5/dagre.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/cytoscape-dagre@2.5.0/cytoscape-dagre.min.js"></script>
+    
+    <style>
+        :root {
+            --color-bg: #f8fafc;
+            --color-panel: #ffffff;
+            --color-border: #e2e8f0;
+            --color-text: #1e293b;
+            --color-text-secondary: #64748b;
+            --color-primary: #3b82f6;
+            --color-primary-dark: #2563eb;
+            --color-success: #22c55e;
+            --color-warning: #f59e0b;
+            --color-danger: #ef4444;
+            --border-radius: 8px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--color-bg);
+            color: var(--color-text);
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        
+        /* Header */
+        .header {
+            background: var(--color-panel);
+            border-bottom: 1px solid var(--color-border);
+            padding: 0.75rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        /* Main Layout */
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        /* Left Panel - Tools */
+        .tools-panel {
+            width: 320px;
+            background: var(--color-panel);
+            border-right: 1px solid var(--color-border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .panel-section {
+            padding: 1rem;
+            border-bottom: 1px solid var(--color-border);
+        }
+        
+        .panel-section h3 {
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            color: var(--color-text-secondary);
+            margin-bottom: 0.75rem;
+        }
+        
+        /* Graph Canvas */
+        .graph-canvas {
+            flex: 1;
+            position: relative;
+        }
+        
+        #cy {
+            width: 100%;
+            height: 100%;
+            background: #f1f5f9;
+        }
+        
+        .canvas-toolbar {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            z-index: 10;
+        }
+        
+        /* Right Panel - Properties */
+        .properties-panel {
+            width: 350px;
+            background: var(--color-panel);
+            border-left: 1px solid var(--color-border);
+            overflow-y: auto;
+        }
+        
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--color-border);
+            border-radius: 4px;
+            font-size: 0.875rem;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: 2px solid var(--color-primary);
+            outline-offset: 1px;
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+        .btn-primary:hover { background: var(--color-primary-dark); }
+        
+        .btn-success {
+            background: var(--color-success);
+            color: white;
+        }
+        .btn-success:hover { background: #16a34a; }
+        
+        .btn-warning {
+            background: var(--color-warning);
+            color: white;
+        }
+        .btn-warning:hover { background: #d97706; }
+        
+        .btn-danger {
+            background: var(--color-danger);
+            color: white;
+        }
+        .btn-danger:hover { background: #dc2626; }
+        
+        .btn-secondary {
+            background: var(--color-bg);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+        .btn-secondary:hover { background: var(--color-border); }
+        
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+        }
+        
+        .btn-block {
+            width: 100%;
+        }
+        
+        /* Mode Buttons */
+        .mode-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .mode-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid var(--color-border);
+            background: var(--color-panel);
+            border-radius: 4px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        
+        .mode-btn:hover {
+            border-color: var(--color-primary);
+        }
+        
+        .mode-btn.active {
+            border-color: var(--color-primary);
+            background: #eff6ff;
+        }
+        
+        .mode-btn .icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .mode-btn .label {
+            font-size: 0.75rem;
+            color: var(--color-text-secondary);
+        }
+        
+        /* Node/Edge Lists */
+        .item-list {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid var(--color-border);
+            border-radius: 4px;
+        }
+        
+        .item-list-item {
+            padding: 0.5rem;
+            border-bottom: 1px solid var(--color-border);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .item-list-item:last-child {
+            border-bottom: none;
+        }
+        
+        .item-list-item:hover {
+            background: var(--color-bg);
+        }
+        
+        .item-list-item.selected {
+            background: #eff6ff;
+        }
+        
+        .item-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .item-meta {
+            font-size: 0.75rem;
+            color: var(--color-text-secondary);
+        }
+        
+        /* Validation Messages */
+        .validation-panel {
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+            border-radius: 4px;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        
+        .validation-panel.error {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+        
+        .validation-panel.success {
+            background: #dcfce7;
+            border-color: #86efac;
+        }
+        
+        .validation-title {
+            font-weight: 600;
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .validation-message {
+            font-size: 0.75rem;
+        }
+        
+        /* Stats */
+        .stats-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-box {
+            flex: 1;
+            text-align: center;
+            padding: 0.75rem;
+            background: var(--color-bg);
+            border-radius: 4px;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--color-primary);
+        }
+        
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--color-text-secondary);
+        }
+        
+        /* Instructions */
+        .instructions {
+            background: #eff6ff;
+            border-radius: 4px;
+            padding: 0.75rem;
+            font-size: 0.75rem;
+            color: var(--color-text-secondary);
+            line-height: 1.5;
+        }
+        
+        .instructions strong {
+            color: var(--color-text);
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--color-text-secondary);
+        }
+        
+        .empty-state .icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal-overlay.hidden {
+            display: none;
+        }
+        
+        .modal {
+            background: var(--color-panel);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow: auto;
+        }
+        
+        .modal-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            font-size: 1.125rem;
+        }
+        
+        .modal-body {
+            padding: 1rem;
+        }
+        
+        .modal-footer {
+            padding: 1rem;
+            border-top: 1px solid var(--color-border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+        }
+        
+        /* JSON Preview */
+        .json-preview {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 4px;
+            font-family: 'SF Mono', monospace;
+            font-size: 0.75rem;
+            max-height: 400px;
+            overflow: auto;
+            white-space: pre;
+        }
+        
+        /* Difficulty Badge */
+        .difficulty-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            color: var(--color-warning);
+        }
+        
+        /* Hidden */
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <h1>✏️ Learning Graph Authoring Tool</h1>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="loadFromFile()">📂 Load JSON</button>
+                <button class="btn btn-secondary" onclick="showExportModal()">💾 Export JSON</button>
+                <button class="btn btn-primary" onclick="validateGraph()">✓ Validate</button>
+                <a href="index.html" class="btn btn-secondary">← Back to Viewer</a>
+            </div>
+        </header>
+        
+        <main class="main-content">
+            <!-- Left Panel - Tools -->
+            <aside class="tools-panel">
+                <!-- Mode Selection -->
+                <div class="panel-section">
+                    <h3>Edit Mode</h3>
+                    <div class="mode-buttons">
+                        <div class="mode-btn active" data-mode="select" onclick="setMode('select')">
+                            <div class="icon">👆</div>
+                            <div class="label">Select</div>
+                        </div>
+                        <div class="mode-btn" data-mode="add-node" onclick="setMode('add-node')">
+                            <div class="icon">⊕</div>
+                            <div class="label">Add Node</div>
+                        </div>
+                        <div class="mode-btn" data-mode="add-edge" onclick="setMode('add-edge')">
+                            <div class="icon">↗</div>
+                            <div class="label">Add Edge</div>
+                        </div>
+                    </div>
+                    <div class="instructions" id="mode-instructions">
+                        <strong>Select Mode:</strong> Click nodes/edges to select and edit. Drag nodes to reposition.
+                    </div>
+                </div>
+                
+                <!-- Graph Stats -->
+                <div class="panel-section">
+                    <h3>Graph Stats</h3>
+                    <div class="stats-row">
+                        <div class="stat-box">
+                            <div class="stat-value" id="node-count">0</div>
+                            <div class="stat-label">Nodes</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="edge-count">0</div>
+                            <div class="stat-label">Edges</div>
+                        </div>
+                    </div>
+                    <div id="validation-status"></div>
+                </div>
+                
+                <!-- Metadata -->
+                <div class="panel-section">
+                    <h3>Graph Metadata</h3>
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" id="meta-title" placeholder="e.g., Machine Learning Fundamentals">
+                    </div>
+                    <div class="form-group">
+                        <label>Domain</label>
+                        <input type="text" id="meta-domain" placeholder="e.g., Machine Learning">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="meta-description" placeholder="Brief description of this learning graph"></textarea>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="panel-section">
+                    <h3>Quick Actions</h3>
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <button class="btn btn-secondary btn-block" onclick="autoLayout()">⊞ Auto Layout</button>
+                        <button class="btn btn-secondary btn-block" onclick="clearGraph()">🗑 Clear All</button>
+                        <button class="btn btn-warning btn-block" onclick="loadSampleGraph()">📋 Load Sample</button>
+                    </div>
+                </div>
+            </aside>
+            
+            <!-- Graph Canvas -->
+            <section class="graph-canvas">
+                <div id="cy"></div>
+                <div class="canvas-toolbar">
+                    <button class="btn btn-secondary btn-sm" onclick="zoomIn()">➕</button>
+                    <button class="btn btn-secondary btn-sm" onclick="zoomOut()">➖</button>
+                    <button class="btn btn-secondary btn-sm" onclick="fitGraph()">⊡</button>
+                </div>
+            </section>
+            
+            <!-- Right Panel - Properties -->
+            <aside class="properties-panel">
+                <!-- Node Properties (shown when node selected) -->
+                <div id="node-properties" class="hidden">
+                    <div class="panel-section">
+                        <h3>Node Properties</h3>
+                        <div class="form-group">
+                            <label>ID (unique)</label>
+                            <input type="text" id="node-id" placeholder="snake_case_id">
+                        </div>
+                        <div class="form-group">
+                            <label>Label</label>
+                            <input type="text" id="node-label" placeholder="Human Readable Name">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="node-description" placeholder="2-3 sentence explanation"></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Difficulty (1-5)</label>
+                                <select id="node-difficulty">
+                                    <option value="1">1 - Foundational</option>
+                                    <option value="2">2 - Basic</option>
+                                    <option value="3" selected>3 - Intermediate</option>
+                                    <option value="4">4 - Advanced</option>
+                                    <option value="5">5 - Expert</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Tags (comma-separated)</label>
+                            <input type="text" id="node-tags" placeholder="math, foundations">
+                        </div>
+                        <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                            <button class="btn btn-success" onclick="saveNodeProperties()">Save</button>
+                            <button class="btn btn-danger" onclick="deleteSelectedNode()">Delete</button>
+                            <button class="btn btn-secondary" onclick="clearSelection()">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Edge Properties (shown when edge selected) -->
+                <div id="edge-properties" class="hidden">
+                    <div class="panel-section">
+                        <h3>Edge Properties</h3>
+                        <div class="form-group">
+                            <label>From (Prerequisite)</label>
+                            <input type="text" id="edge-from" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>To (Dependent)</label>
+                            <input type="text" id="edge-to" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>Type</label>
+                            <select id="edge-type">
+                                <option value="requires">requires</option>
+                                <option value="recommends">recommends</option>
+                            </select>
+                        </div>
+                        <p style="font-size: 0.75rem; color: var(--color-text-secondary); margin-top: 0.5rem;">
+                            This edge means: "<span id="edge-to-label"></span>" requires "<span id="edge-from-label"></span>"
+                        </p>
+                        <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                            <button class="btn btn-success" onclick="saveEdgeProperties()">Save</button>
+                            <button class="btn btn-danger" onclick="deleteSelectedEdge()">Delete</button>
+                            <button class="btn btn-secondary" onclick="clearSelection()">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Empty State -->
+                <div id="empty-properties">
+                    <div class="panel-section">
+                        <div class="empty-state">
+                            <div class="icon">📝</div>
+                            <p>Select a node or edge to edit its properties</p>
+                            <p style="margin-top: 0.5rem; font-size: 0.75rem;">
+                                Or switch to "Add Node" mode to create new concepts
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Node List -->
+                <div class="panel-section">
+                    <h3>All Nodes (<span id="node-list-count">0</span>)</h3>
+                    <div class="item-list" id="node-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+    
+    <!-- Export Modal -->
+    <div class="modal-overlay hidden" id="export-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Export Graph JSON</h2>
+                <button class="btn btn-secondary btn-sm" onclick="hideExportModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="json-preview" id="json-preview"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="copyToClipboard()">📋 Copy</button>
+                <button class="btn btn-primary" onclick="downloadJSON()">💾 Download</button>
+                <button class="btn btn-secondary" onclick="hideExportModal()">Close</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Hidden file input -->
+    <input type="file" id="file-input" accept=".json" style="display:none" onchange="handleFileLoad(event)">
+    
+    <script>
+    /**
+     * Learning Graph Authoring Tool
+     * 
+     * A simple visual editor for creating learning graphs.
+     * LLM CONSTRAINT: This tool is for authoring only.
+     * All runtime path computation remains deterministic.
+     */
+    
+    // State
+    let cy = null;
+    let currentMode = 'select';
+    let selectedElement = null;
+    let edgeSourceNode = null;
+    
+    // Graph data
+    let graphData = {
+        metadata: {
+            title: '',
+            description: '',
+            domain: '',
+            version: '1.0.0'
+        },
+        nodes: [],
+        edges: []
+    };
+    
+    // Difficulty colors
+    const DIFFICULTY_COLORS = {
+        1: '#22c55e',  // Green - easy
+        2: '#84cc16',  // Lime
+        3: '#eab308',  // Yellow
+        4: '#f97316',  // Orange
+        5: '#ef4444'   // Red - hard
+    };
+    
+    /**
+     * Initialize Cytoscape
+     */
+    function initCytoscape() {
+        cy = cytoscape({
+            container: document.getElementById('cy'),
+            style: [
+                {
+                    selector: 'node',
+                    style: {
+                        'label': 'data(label)',
+                        'text-valign': 'center',
+                        'text-halign': 'center',
+                        'background-color': function(ele) {
+                            return DIFFICULTY_COLORS[ele.data('difficulty') || 3];
+                        },
+                        'color': '#fff',
+                        'font-size': '11px',
+                        'text-wrap': 'wrap',
+                        'text-max-width': '100px',
+                        'width': 'label',
+                        'height': 'label',
+                        'padding': '10px',
+                        'shape': 'round-rectangle',
+                        'border-width': 2,
+                        'border-color': '#fff'
+                    }
+                },
+                {
+                    selector: 'node:selected',
+                    style: {
+                        'border-width': 4,
+                        'border-color': '#1e40af'
+                    }
+                },
+                {
+                    selector: 'node.hover',
+                    style: {
+                        'border-color': '#3b82f6'
+                    }
+                },
+                {
+                    selector: 'node.edge-source',
+                    style: {
+                        'border-color': '#22c55e',
+                        'border-width': 4
+                    }
+                },
+                {
+                    selector: 'edge',
+                    style: {
+                        'width': 2,
+                        'line-color': '#94a3b8',
+                        'target-arrow-color': '#94a3b8',
+                        'target-arrow-shape': 'triangle',
+                        'curve-style': 'bezier',
+                        'arrow-scale': 1.2
+                    }
+                },
+                {
+                    selector: 'edge:selected',
+                    style: {
+                        'line-color': '#1e40af',
+                        'target-arrow-color': '#1e40af',
+                        'width': 3
+                    }
+                }
+            ],
+            layout: { name: 'preset' },
+            wheelSensitivity: 0.3
+        });
+        
+        // Event handlers
+        cy.on('tap', function(evt) {
+            if (evt.target === cy) {
+                // Clicked on background
+                if (currentMode === 'add-node') {
+                    addNodeAt(evt.position);
+                } else {
+                    clearSelection();
+                }
+            }
+        });
+        
+        cy.on('tap', 'node', function(evt) {
+            const node = evt.target;
+            
+            if (currentMode === 'add-edge') {
+                handleEdgeCreation(node);
+            } else {
+                selectNode(node);
+            }
+        });
+        
+        cy.on('tap', 'edge', function(evt) {
+            if (currentMode === 'select') {
+                selectEdge(evt.target);
+            }
+        });
+        
+        cy.on('mouseover', 'node', function(evt) {
+            evt.target.addClass('hover');
+        });
+        
+        cy.on('mouseout', 'node', function(evt) {
+            evt.target.removeClass('hover');
+        });
+        
+        // Enable node dragging
+        cy.on('dragfree', 'node', function(evt) {
+            // Update position in data
+            const node = evt.target;
+            const pos = node.position();
+            const nodeData = graphData.nodes.find(n => n.id === node.id());
+            if (nodeData) {
+                nodeData.position = { x: pos.x, y: pos.y };
+            }
+        });
+    }
+    
+    /**
+     * Set edit mode
+     */
+    function setMode(mode) {
+        currentMode = mode;
+        edgeSourceNode = null;
+        cy.nodes().removeClass('edge-source');
+        
+        // Update UI
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.mode === mode);
+        });
+        
+        // Update instructions
+        const instructions = {
+            'select': '<strong>Select Mode:</strong> Click nodes/edges to select and edit. Drag nodes to reposition.',
+            'add-node': '<strong>Add Node Mode:</strong> Click anywhere on the canvas to create a new concept node.',
+            'add-edge': '<strong>Add Edge Mode:</strong> Click the prerequisite node first, then click the dependent node to create an edge.'
+        };
+        document.getElementById('mode-instructions').innerHTML = instructions[mode];
+        
+        // Update cursor
+        document.getElementById('cy').style.cursor = mode === 'add-node' ? 'crosshair' : 'default';
+    }
+    
+    /**
+     * Add a node at position
+     */
+    function addNodeAt(position) {
+        const id = 'concept_' + Date.now();
+        const newNode = {
+            id: id,
+            label: 'New Concept',
+            description: '',
+            difficulty: 3,
+            tags: [],
+            position: { x: position.x, y: position.y }
+        };
+        
+        graphData.nodes.push(newNode);
+        
+        cy.add({
+            group: 'nodes',
+            data: {
+                id: id,
+                label: 'New Concept',
+                difficulty: 3
+            },
+            position: position
+        });
+        
+        updateStats();
+        updateNodeList();
+        
+        // Select the new node for editing
+        const node = cy.getElementById(id);
+        selectNode(node);
+        
+        // Switch to select mode
+        setMode('select');
+    }
+    
+    /**
+     * Handle edge creation (two-click process)
+     */
+    function handleEdgeCreation(node) {
+        if (!edgeSourceNode) {
+            // First click - select source (prerequisite)
+            edgeSourceNode = node;
+            node.addClass('edge-source');
+            document.getElementById('mode-instructions').innerHTML = 
+                '<strong>Add Edge Mode:</strong> Now click the <em>dependent</em> node (the one that requires "' + node.data('label') + '")';
+        } else {
+            // Second click - create edge
+            if (edgeSourceNode.id() !== node.id()) {
+                addEdge(edgeSourceNode.id(), node.id());
+            }
+            edgeSourceNode.removeClass('edge-source');
+            edgeSourceNode = null;
+            document.getElementById('mode-instructions').innerHTML = 
+                '<strong>Add Edge Mode:</strong> Click the prerequisite node first, then click the dependent node to create an edge.';
+        }
+    }
+    
+    /**
+     * Add an edge
+     */
+    function addEdge(fromId, toId) {
+        // Check if edge already exists
+        const existingEdge = graphData.edges.find(e => e.from === fromId && e.to === toId);
+        if (existingEdge) {
+            alert('This edge already exists!');
+            return;
+        }
+        
+        const newEdge = {
+            from: fromId,
+            to: toId,
+            type: 'requires'
+        };
+        
+        graphData.edges.push(newEdge);
+        
+        cy.add({
+            group: 'edges',
+            data: {
+                id: `edge-${fromId}-${toId}`,
+                source: fromId,
+                target: toId,
+                type: 'requires'
+            }
+        });
+        
+        updateStats();
+        validateGraph();
+    }
+    
+    /**
+     * Select a node
+     */
+    function selectNode(node) {
+        clearSelection();
+        selectedElement = { type: 'node', element: node };
+        node.select();
+        
+        // Show node properties panel
+        document.getElementById('node-properties').classList.remove('hidden');
+        document.getElementById('edge-properties').classList.add('hidden');
+        document.getElementById('empty-properties').classList.add('hidden');
+        
+        // Populate form
+        const data = node.data();
+        const nodeData = graphData.nodes.find(n => n.id === data.id);
+        
+        document.getElementById('node-id').value = data.id;
+        document.getElementById('node-label').value = data.label || '';
+        document.getElementById('node-description').value = nodeData?.description || '';
+        document.getElementById('node-difficulty').value = data.difficulty || 3;
+        document.getElementById('node-tags').value = (nodeData?.tags || []).join(', ');
+    }
+    
+    /**
+     * Select an edge
+     */
+    function selectEdge(edge) {
+        clearSelection();
+        selectedElement = { type: 'edge', element: edge };
+        edge.select();
+        
+        // Show edge properties panel
+        document.getElementById('node-properties').classList.add('hidden');
+        document.getElementById('edge-properties').classList.remove('hidden');
+        document.getElementById('empty-properties').classList.add('hidden');
+        
+        // Populate form
+        const data = edge.data();
+        document.getElementById('edge-from').value = data.source;
+        document.getElementById('edge-to').value = data.target;
+        document.getElementById('edge-type').value = data.type || 'requires';
+        
+        // Update explanation text
+        const sourceNode = cy.getElementById(data.source);
+        const targetNode = cy.getElementById(data.target);
+        document.getElementById('edge-from-label').textContent = sourceNode.data('label');
+        document.getElementById('edge-to-label').textContent = targetNode.data('label');
+    }
+    
+    /**
+     * Clear selection
+     */
+    function clearSelection() {
+        if (selectedElement) {
+            selectedElement.element.unselect();
+        }
+        selectedElement = null;
+        
+        document.getElementById('node-properties').classList.add('hidden');
+        document.getElementById('edge-properties').classList.add('hidden');
+        document.getElementById('empty-properties').classList.remove('hidden');
+    }
+    
+    /**
+     * Save node properties
+     */
+    function saveNodeProperties() {
+        if (!selectedElement || selectedElement.type !== 'node') return;
+        
+        const node = selectedElement.element;
+        const oldId = node.id();
+        const newId = document.getElementById('node-id').value.trim();
+        const label = document.getElementById('node-label').value.trim();
+        const description = document.getElementById('node-description').value.trim();
+        const difficulty = parseInt(document.getElementById('node-difficulty').value);
+        const tags = document.getElementById('node-tags').value.split(',').map(t => t.trim()).filter(t => t);
+        
+        // Validate ID
+        if (!newId) {
+            alert('ID is required');
+            return;
+        }
+        
+        if (newId !== oldId && graphData.nodes.some(n => n.id === newId)) {
+            alert('A node with this ID already exists');
+            return;
+        }
+        
+        // Update graphData
+        const nodeData = graphData.nodes.find(n => n.id === oldId);
+        if (nodeData) {
+            nodeData.id = newId;
+            nodeData.label = label;
+            nodeData.description = description;
+            nodeData.difficulty = difficulty;
+            nodeData.tags = tags;
+        }
+        
+        // Update edges if ID changed
+        if (newId !== oldId) {
+            graphData.edges.forEach(edge => {
+                if (edge.from === oldId) edge.from = newId;
+                if (edge.to === oldId) edge.to = newId;
+            });
+            
+            // Recreate the node with new ID (Cytoscape doesn't allow ID change)
+            const position = node.position();
+            cy.remove(node);
+            cy.add({
+                group: 'nodes',
+                data: { id: newId, label, difficulty },
+                position
+            });
+            
+            // Recreate edges
+            reloadEdges();
+        } else {
+            // Just update data
+            node.data({ label, difficulty });
+        }
+        
+        updateNodeList();
+        clearSelection();
+    }
+    
+    /**
+     * Save edge properties
+     */
+    function saveEdgeProperties() {
+        if (!selectedElement || selectedElement.type !== 'edge') return;
+        
+        const edge = selectedElement.element;
+        const edgeType = document.getElementById('edge-type').value;
+        
+        // Update graphData
+        const edgeData = graphData.edges.find(e => 
+            e.from === edge.data('source') && e.to === edge.data('target')
+        );
+        if (edgeData) {
+            edgeData.type = edgeType;
+        }
+        
+        edge.data('type', edgeType);
+        clearSelection();
+    }
+    
+    /**
+     * Delete selected node
+     */
+    function deleteSelectedNode() {
+        if (!selectedElement || selectedElement.type !== 'node') return;
+        
+        if (!confirm('Delete this node and all its edges?')) return;
+        
+        const nodeId = selectedElement.element.id();
+        
+        // Remove from graphData
+        graphData.nodes = graphData.nodes.filter(n => n.id !== nodeId);
+        graphData.edges = graphData.edges.filter(e => e.from !== nodeId && e.to !== nodeId);
+        
+        // Remove from Cytoscape
+        cy.remove(selectedElement.element);
+        
+        updateStats();
+        updateNodeList();
+        clearSelection();
+    }
+    
+    /**
+     * Delete selected edge
+     */
+    function deleteSelectedEdge() {
+        if (!selectedElement || selectedElement.type !== 'edge') return;
+        
+        const edge = selectedElement.element;
+        const source = edge.data('source');
+        const target = edge.data('target');
+        
+        // Remove from graphData
+        graphData.edges = graphData.edges.filter(e => !(e.from === source && e.to === target));
+        
+        // Remove from Cytoscape
+        cy.remove(edge);
+        
+        updateStats();
+        clearSelection();
+    }
+    
+    /**
+     * Reload edges from graphData
+     */
+    function reloadEdges() {
+        cy.edges().remove();
+        graphData.edges.forEach((edge, i) => {
+            cy.add({
+                group: 'edges',
+                data: {
+                    id: `edge-${edge.from}-${edge.to}`,
+                    source: edge.from,
+                    target: edge.to,
+                    type: edge.type || 'requires'
+                }
+            });
+        });
+    }
+    
+    /**
+     * Update stats display
+     */
+    function updateStats() {
+        document.getElementById('node-count').textContent = graphData.nodes.length;
+        document.getElementById('edge-count').textContent = graphData.edges.length;
+    }
+    
+    /**
+     * Update node list
+     */
+    function updateNodeList() {
+        const list = document.getElementById('node-list');
+        document.getElementById('node-list-count').textContent = graphData.nodes.length;
+        
+        if (graphData.nodes.length === 0) {
+            list.innerHTML = '<div style="padding: 1rem; text-align: center; color: #64748b;">No nodes yet</div>';
+            return;
+        }
+        
+        // Sort by difficulty
+        const sorted = [...graphData.nodes].sort((a, b) => (a.difficulty || 3) - (b.difficulty || 3));
+        
+        list.innerHTML = sorted.map(node => `
+            <div class="item-list-item" onclick="focusNode('${node.id}')">
+                <div>
+                    <div class="item-label">${node.label || node.id}</div>
+                    <div class="item-meta">${node.id}</div>
+                </div>
+                <div class="difficulty-badge">${'★'.repeat(node.difficulty || 3)}</div>
+            </div>
+        `).join('');
+    }
+    
+    /**
+     * Focus on a node
+     */
+    function focusNode(nodeId) {
+        const node = cy.getElementById(nodeId);
+        if (node.length) {
+            cy.animate({
+                fit: { eles: node, padding: 100 },
+                duration: 300
+            });
+            selectNode(node);
+        }
+    }
+    
+    /**
+     * Validate graph (cycle detection)
+     */
+    function validateGraph() {
+        const statusEl = document.getElementById('validation-status');
+        
+        if (graphData.nodes.length === 0) {
+            statusEl.innerHTML = '';
+            return true;
+        }
+        
+        // Build adjacency for cycle detection
+        const adj = {};
+        graphData.nodes.forEach(n => adj[n.id] = []);
+        graphData.edges.forEach(e => {
+            if (adj[e.from]) adj[e.from].push(e.to);
+        });
+        
+        // DFS for cycle detection
+        const WHITE = 0, GRAY = 1, BLACK = 2;
+        const color = {};
+        graphData.nodes.forEach(n => color[n.id] = WHITE);
+        
+        let hasCycle = false;
+        const cycleNodes = new Set();
+        
+        function dfs(nodeId, path) {
+            color[nodeId] = GRAY;
+            path.push(nodeId);
+            
+            for (const neighbor of adj[nodeId] || []) {
+                if (color[neighbor] === GRAY) {
+                    hasCycle = true;
+                    const cycleStart = path.indexOf(neighbor);
+                    for (let i = cycleStart; i < path.length; i++) {
+                        cycleNodes.add(path[i]);
+                    }
+                } else if (color[neighbor] === WHITE) {
+                    dfs(neighbor, path);
+                }
+            }
+            
+            path.pop();
+            color[nodeId] = BLACK;
+        }
+        
+        graphData.nodes.forEach(n => {
+            if (color[n.id] === WHITE) dfs(n.id, []);
+        });
+        
+        if (hasCycle) {
+            statusEl.innerHTML = `
+                <div class="validation-panel error">
+                    <div class="validation-title">⚠️ Cycle Detected!</div>
+                    <div class="validation-message">
+                        Invalid graph: cycles found involving: ${Array.from(cycleNodes).join(', ')}
+                    </div>
+                </div>
+            `;
+            return false;
+        } else {
+            statusEl.innerHTML = `
+                <div class="validation-panel success">
+                    <div class="validation-title">✓ Valid Graph</div>
+                    <div class="validation-message">No cycles detected. Graph is a valid DAG.</div>
+                </div>
+            `;
+            return true;
+        }
+    }
+    
+    /**
+     * Auto layout
+     */
+    function autoLayout() {
+        cy.layout({
+            name: 'dagre',
+            rankDir: 'TB',
+            nodeSep: 50,
+            rankSep: 80,
+            animate: true,
+            animationDuration: 500
+        }).run();
+        
+        // Update positions in graphData
+        setTimeout(() => {
+            cy.nodes().forEach(node => {
+                const pos = node.position();
+                const nodeData = graphData.nodes.find(n => n.id === node.id());
+                if (nodeData) {
+                    nodeData.position = { x: pos.x, y: pos.y };
+                }
+            });
+        }, 600);
+    }
+    
+    /**
+     * Clear graph
+     */
+    function clearGraph() {
+        if (!confirm('Clear entire graph? This cannot be undone.')) return;
+        
+        graphData.nodes = [];
+        graphData.edges = [];
+        cy.elements().remove();
+        
+        updateStats();
+        updateNodeList();
+        clearSelection();
+        document.getElementById('validation-status').innerHTML = '';
+    }
+    
+    /**
+     * Export functions
+     */
+    function showExportModal() {
+        // Update metadata from form
+        graphData.metadata.title = document.getElementById('meta-title').value;
+        graphData.metadata.domain = document.getElementById('meta-domain').value;
+        graphData.metadata.description = document.getElementById('meta-description').value;
+        
+        // Clean nodes for export (remove position if you don't want it)
+        const exportData = {
+            metadata: graphData.metadata,
+            nodes: graphData.nodes.map(n => ({
+                id: n.id,
+                label: n.label,
+                description: n.description,
+                difficulty: n.difficulty,
+                tags: n.tags
+            })),
+            edges: graphData.edges
+        };
+        
+        document.getElementById('json-preview').textContent = JSON.stringify(exportData, null, 2);
+        document.getElementById('export-modal').classList.remove('hidden');
+    }
+    
+    function hideExportModal() {
+        document.getElementById('export-modal').classList.add('hidden');
+    }
+    
+    function copyToClipboard() {
+        const text = document.getElementById('json-preview').textContent;
+        navigator.clipboard.writeText(text).then(() => {
+            alert('Copied to clipboard!');
+        });
+    }
+    
+    function downloadJSON() {
+        const text = document.getElementById('json-preview').textContent;
+        const blob = new Blob([text], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = (graphData.metadata.title || 'graph').replace(/\s+/g, '-').toLowerCase() + '.json';
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+    
+    /**
+     * Load from file
+     */
+    function loadFromFile() {
+        document.getElementById('file-input').click();
+    }
+    
+    function handleFileLoad(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const data = JSON.parse(e.target.result);
+                loadGraphData(data);
+            } catch (err) {
+                alert('Invalid JSON file: ' + err.message);
+            }
+        };
+        reader.readAsText(file);
+        event.target.value = ''; // Reset input
+    }
+    
+    /**
+     * Load graph data
+     */
+    function loadGraphData(data) {
+        graphData = {
+            metadata: data.metadata || {},
+            nodes: data.nodes || [],
+            edges: data.edges || []
+        };
+        
+        // Update metadata form
+        document.getElementById('meta-title').value = graphData.metadata.title || '';
+        document.getElementById('meta-domain').value = graphData.metadata.domain || '';
+        document.getElementById('meta-description').value = graphData.metadata.description || '';
+        
+        // Clear and rebuild cytoscape
+        cy.elements().remove();
+        
+        // Add nodes
+        graphData.nodes.forEach((node, i) => {
+            cy.add({
+                group: 'nodes',
+                data: {
+                    id: node.id,
+                    label: node.label,
+                    difficulty: node.difficulty || 3
+                },
+                position: node.position || { x: 100 + (i % 5) * 150, y: 100 + Math.floor(i / 5) * 100 }
+            });
+        });
+        
+        // Add edges
+        graphData.edges.forEach(edge => {
+            cy.add({
+                group: 'edges',
+                data: {
+                    id: `edge-${edge.from}-${edge.to}`,
+                    source: edge.from,
+                    target: edge.to,
+                    type: edge.type || 'requires'
+                }
+            });
+        });
+        
+        // Auto layout if no positions
+        if (!graphData.nodes[0]?.position) {
+            autoLayout();
+        }
+        
+        updateStats();
+        updateNodeList();
+        validateGraph();
+        fitGraph();
+    }
+    
+    /**
+     * Load sample graph
+     */
+    function loadSampleGraph() {
+        const sample = {
+            metadata: {
+                title: "Sample Domain",
+                domain: "Example",
+                description: "A sample learning graph to demonstrate the tool"
+            },
+            nodes: [
+                { id: "basics", label: "Basics", description: "Foundational concepts", difficulty: 1, tags: ["foundations"] },
+                { id: "intermediate_a", label: "Intermediate A", description: "First intermediate topic", difficulty: 2, tags: ["intermediate"] },
+                { id: "intermediate_b", label: "Intermediate B", description: "Second intermediate topic", difficulty: 2, tags: ["intermediate"] },
+                { id: "advanced", label: "Advanced", description: "Advanced topic requiring both intermediates", difficulty: 3, tags: ["advanced"] }
+            ],
+            edges: [
+                { from: "basics", to: "intermediate_a", type: "requires" },
+                { from: "basics", to: "intermediate_b", type: "requires" },
+                { from: "intermediate_a", to: "advanced", type: "requires" },
+                { from: "intermediate_b", to: "advanced", type: "requires" }
+            ]
+        };
+        
+        loadGraphData(sample);
+    }
+    
+    /**
+     * Zoom controls
+     */
+    function zoomIn() { cy.zoom(cy.zoom() * 1.2); }
+    function zoomOut() { cy.zoom(cy.zoom() / 1.2); }
+    function fitGraph() { cy.fit(null, 30); }
+    
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+        initCytoscape();
+        updateStats();
+        updateNodeList();
+    });
+    </script>
+</body>
+</html>

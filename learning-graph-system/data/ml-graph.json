@@ -1,0 +1,400 @@
+{
+  "metadata": {
+    "title": "Machine Learning Fundamentals",
+    "description": "A learning graph covering ML concepts from mathematical foundations to deep learning",
+    "version": "1.0.0",
+    "domain": "Machine Learning",
+    "author_note": "This graph was designed to show prerequisite relationships between ML concepts. LLMs may be used to GENERATE this graph structure offline, but all runtime navigation is deterministic."
+  },
+  "nodes": [
+    {
+      "id": "linear_algebra_basics",
+      "label": "Linear Algebra Basics",
+      "description": "Vectors, matrices, and basic operations like addition, multiplication, and transpose.",
+      "difficulty": 1,
+      "tags": ["math", "foundations"]
+    },
+    {
+      "id": "matrix_operations",
+      "label": "Matrix Operations",
+      "description": "Matrix multiplication, inverse, determinant, and rank. Essential for understanding transformations.",
+      "difficulty": 2,
+      "tags": ["math", "linear-algebra"]
+    },
+    {
+      "id": "eigenvalues",
+      "label": "Eigenvalues & Eigenvectors",
+      "description": "Special vectors that only scale under linear transformation. Key for PCA and spectral methods.",
+      "difficulty": 3,
+      "tags": ["math", "linear-algebra"]
+    },
+    {
+      "id": "calculus_basics",
+      "label": "Calculus Basics",
+      "description": "Derivatives, integrals, and the chain rule. Foundation for optimization.",
+      "difficulty": 1,
+      "tags": ["math", "foundations"]
+    },
+    {
+      "id": "partial_derivatives",
+      "label": "Partial Derivatives",
+      "description": "Derivatives of multivariable functions. Required for gradient computation.",
+      "difficulty": 2,
+      "tags": ["math", "calculus"]
+    },
+    {
+      "id": "gradients",
+      "label": "Gradients",
+      "description": "Vector of partial derivatives pointing in direction of steepest ascent.",
+      "difficulty": 2,
+      "tags": ["math", "optimization"]
+    },
+    {
+      "id": "probability_basics",
+      "label": "Probability Basics",
+      "description": "Random variables, probability distributions, expected value, and variance.",
+      "difficulty": 1,
+      "tags": ["math", "statistics"]
+    },
+    {
+      "id": "bayes_theorem",
+      "label": "Bayes' Theorem",
+      "description": "P(A|B) = P(B|A)P(A)/P(B). Foundation for probabilistic reasoning and Bayesian methods.",
+      "difficulty": 2,
+      "tags": ["math", "statistics"]
+    },
+    {
+      "id": "statistics_basics",
+      "label": "Statistics Basics",
+      "description": "Mean, median, standard deviation, correlation. Descriptive statistics for data understanding.",
+      "difficulty": 1,
+      "tags": ["math", "statistics"]
+    },
+    {
+      "id": "hypothesis_testing",
+      "label": "Hypothesis Testing",
+      "description": "Statistical significance, p-values, confidence intervals. Validating model claims.",
+      "difficulty": 2,
+      "tags": ["math", "statistics"]
+    },
+    {
+      "id": "python_programming",
+      "label": "Python Programming",
+      "description": "Basic Python syntax, data structures, functions, and libraries like NumPy.",
+      "difficulty": 1,
+      "tags": ["programming", "tools"]
+    },
+    {
+      "id": "data_manipulation",
+      "label": "Data Manipulation",
+      "description": "Using Pandas for data loading, cleaning, filtering, and transformation.",
+      "difficulty": 2,
+      "tags": ["programming", "data"]
+    },
+    {
+      "id": "data_visualization",
+      "label": "Data Visualization",
+      "description": "Creating plots with Matplotlib/Seaborn to explore and communicate data patterns.",
+      "difficulty": 2,
+      "tags": ["programming", "data"]
+    },
+    {
+      "id": "supervised_learning",
+      "label": "Supervised Learning",
+      "description": "Learning from labeled data. Mapping inputs to outputs using training examples.",
+      "difficulty": 2,
+      "tags": ["ml-concepts", "paradigms"]
+    },
+    {
+      "id": "unsupervised_learning",
+      "label": "Unsupervised Learning",
+      "description": "Finding patterns in unlabeled data. Clustering, dimensionality reduction.",
+      "difficulty": 2,
+      "tags": ["ml-concepts", "paradigms"]
+    },
+    {
+      "id": "train_test_split",
+      "label": "Train/Test Split",
+      "description": "Dividing data into training and test sets to evaluate generalization.",
+      "difficulty": 2,
+      "tags": ["ml-concepts", "evaluation"]
+    },
+    {
+      "id": "cross_validation",
+      "label": "Cross-Validation",
+      "description": "K-fold validation for robust model evaluation. Reduces variance in estimates.",
+      "difficulty": 3,
+      "tags": ["ml-concepts", "evaluation"]
+    },
+    {
+      "id": "bias_variance",
+      "label": "Bias-Variance Tradeoff",
+      "description": "Understanding underfitting (high bias) vs overfitting (high variance).",
+      "difficulty": 3,
+      "tags": ["ml-concepts", "theory"]
+    },
+    {
+      "id": "linear_regression",
+      "label": "Linear Regression",
+      "description": "Predicting continuous values using weighted sum of features. y = wx + b.",
+      "difficulty": 2,
+      "tags": ["algorithms", "regression"]
+    },
+    {
+      "id": "gradient_descent",
+      "label": "Gradient Descent",
+      "description": "Iterative optimization: update parameters in direction opposite to gradient.",
+      "difficulty": 3,
+      "tags": ["optimization", "algorithms"]
+    },
+    {
+      "id": "loss_functions",
+      "label": "Loss Functions",
+      "description": "MSE, cross-entropy, hinge loss. Quantifying prediction errors for optimization.",
+      "difficulty": 3,
+      "tags": ["optimization", "theory"]
+    },
+    {
+      "id": "regularization",
+      "label": "Regularization",
+      "description": "L1 (Lasso) and L2 (Ridge) penalties to prevent overfitting.",
+      "difficulty": 3,
+      "tags": ["optimization", "techniques"]
+    },
+    {
+      "id": "logistic_regression",
+      "label": "Logistic Regression",
+      "description": "Classification using sigmoid function. Outputs probabilities for binary classes.",
+      "difficulty": 3,
+      "tags": ["algorithms", "classification"]
+    },
+    {
+      "id": "decision_trees",
+      "label": "Decision Trees",
+      "description": "Tree-based models using feature splits. Interpretable but prone to overfitting.",
+      "difficulty": 3,
+      "tags": ["algorithms", "classification"]
+    },
+    {
+      "id": "random_forests",
+      "label": "Random Forests",
+      "description": "Ensemble of decision trees with bagging. Reduces overfitting, improves accuracy.",
+      "difficulty": 4,
+      "tags": ["algorithms", "ensemble"]
+    },
+    {
+      "id": "boosting",
+      "label": "Gradient Boosting",
+      "description": "Sequential ensemble where each model corrects predecessors' errors. XGBoost, LightGBM.",
+      "difficulty": 4,
+      "tags": ["algorithms", "ensemble"]
+    },
+    {
+      "id": "svm",
+      "label": "Support Vector Machines",
+      "description": "Finding optimal hyperplane with maximum margin. Kernel trick for non-linear boundaries.",
+      "difficulty": 4,
+      "tags": ["algorithms", "classification"]
+    },
+    {
+      "id": "knn",
+      "label": "K-Nearest Neighbors",
+      "description": "Instance-based learning: classify by majority vote of k nearest training examples.",
+      "difficulty": 2,
+      "tags": ["algorithms", "classification"]
+    },
+    {
+      "id": "kmeans",
+      "label": "K-Means Clustering",
+      "description": "Partitioning data into k clusters by minimizing within-cluster variance.",
+      "difficulty": 3,
+      "tags": ["algorithms", "clustering"]
+    },
+    {
+      "id": "pca",
+      "label": "PCA",
+      "description": "Principal Component Analysis: dimensionality reduction via eigenvector projection.",
+      "difficulty": 4,
+      "tags": ["algorithms", "dimensionality-reduction"]
+    },
+    {
+      "id": "feature_engineering",
+      "label": "Feature Engineering",
+      "description": "Creating, selecting, and transforming features to improve model performance.",
+      "difficulty": 3,
+      "tags": ["techniques", "data"]
+    },
+    {
+      "id": "feature_scaling",
+      "label": "Feature Scaling",
+      "description": "Normalization and standardization to put features on comparable scales.",
+      "difficulty": 2,
+      "tags": ["techniques", "preprocessing"]
+    },
+    {
+      "id": "metrics_classification",
+      "label": "Classification Metrics",
+      "description": "Accuracy, precision, recall, F1-score, ROC-AUC for evaluating classifiers.",
+      "difficulty": 3,
+      "tags": ["evaluation", "metrics"]
+    },
+    {
+      "id": "metrics_regression",
+      "label": "Regression Metrics",
+      "description": "MSE, RMSE, MAE, R-squared for evaluating regression models.",
+      "difficulty": 2,
+      "tags": ["evaluation", "metrics"]
+    },
+    {
+      "id": "neural_networks",
+      "label": "Neural Networks",
+      "description": "Layers of interconnected neurons with weights and activation functions.",
+      "difficulty": 4,
+      "tags": ["deep-learning", "algorithms"]
+    },
+    {
+      "id": "activation_functions",
+      "label": "Activation Functions",
+      "description": "ReLU, sigmoid, tanh, softmax. Non-linearities that enable complex mappings.",
+      "difficulty": 3,
+      "tags": ["deep-learning", "components"]
+    },
+    {
+      "id": "backpropagation",
+      "label": "Backpropagation",
+      "description": "Computing gradients via chain rule to update neural network weights.",
+      "difficulty": 4,
+      "tags": ["deep-learning", "optimization"]
+    },
+    {
+      "id": "optimizers",
+      "label": "Optimizers",
+      "description": "SGD, Adam, RMSprop. Algorithms for updating weights during training.",
+      "difficulty": 4,
+      "tags": ["deep-learning", "optimization"]
+    },
+    {
+      "id": "cnn",
+      "label": "Convolutional Neural Networks",
+      "description": "Networks with convolutional layers for image and spatial data processing.",
+      "difficulty": 5,
+      "tags": ["deep-learning", "architectures"]
+    },
+    {
+      "id": "rnn",
+      "label": "Recurrent Neural Networks",
+      "description": "Networks with loops for sequential data. Hidden state captures history.",
+      "difficulty": 5,
+      "tags": ["deep-learning", "architectures"]
+    },
+    {
+      "id": "lstm",
+      "label": "LSTM",
+      "description": "Long Short-Term Memory: RNN variant with gates to handle long-range dependencies.",
+      "difficulty": 5,
+      "tags": ["deep-learning", "architectures"]
+    },
+    {
+      "id": "transformers",
+      "label": "Transformers",
+      "description": "Attention-based architecture. Foundation for BERT, GPT, and modern NLP.",
+      "difficulty": 5,
+      "tags": ["deep-learning", "architectures"]
+    },
+    {
+      "id": "dropout",
+      "label": "Dropout",
+      "description": "Regularization technique: randomly zero neurons during training to prevent overfitting.",
+      "difficulty": 3,
+      "tags": ["deep-learning", "regularization"]
+    },
+    {
+      "id": "batch_normalization",
+      "label": "Batch Normalization",
+      "description": "Normalizing layer inputs to accelerate training and improve stability.",
+      "difficulty": 4,
+      "tags": ["deep-learning", "techniques"]
+    },
+    {
+      "id": "hyperparameter_tuning",
+      "label": "Hyperparameter Tuning",
+      "description": "Grid search, random search, Bayesian optimization for finding best hyperparameters.",
+      "difficulty": 4,
+      "tags": ["techniques", "optimization"]
+    },
+    {
+      "id": "model_selection",
+      "label": "Model Selection",
+      "description": "Choosing the right algorithm and complexity for your problem and data.",
+      "difficulty": 4,
+      "tags": ["techniques", "workflow"]
+    }
+  ],
+  "edges": [
+    {"from": "linear_algebra_basics", "to": "matrix_operations", "type": "requires"},
+    {"from": "matrix_operations", "to": "eigenvalues", "type": "requires"},
+    {"from": "calculus_basics", "to": "partial_derivatives", "type": "requires"},
+    {"from": "partial_derivatives", "to": "gradients", "type": "requires"},
+    {"from": "probability_basics", "to": "bayes_theorem", "type": "requires"},
+    {"from": "statistics_basics", "to": "hypothesis_testing", "type": "requires"},
+    {"from": "probability_basics", "to": "hypothesis_testing", "type": "requires"},
+    {"from": "python_programming", "to": "data_manipulation", "type": "requires"},
+    {"from": "python_programming", "to": "data_visualization", "type": "requires"},
+    {"from": "statistics_basics", "to": "data_visualization", "type": "requires"},
+    {"from": "probability_basics", "to": "supervised_learning", "type": "requires"},
+    {"from": "probability_basics", "to": "unsupervised_learning", "type": "requires"},
+    {"from": "supervised_learning", "to": "train_test_split", "type": "requires"},
+    {"from": "train_test_split", "to": "cross_validation", "type": "requires"},
+    {"from": "supervised_learning", "to": "bias_variance", "type": "requires"},
+    {"from": "linear_algebra_basics", "to": "linear_regression", "type": "requires"},
+    {"from": "supervised_learning", "to": "linear_regression", "type": "requires"},
+    {"from": "gradients", "to": "gradient_descent", "type": "requires"},
+    {"from": "linear_regression", "to": "gradient_descent", "type": "requires"},
+    {"from": "gradient_descent", "to": "loss_functions", "type": "requires"},
+    {"from": "loss_functions", "to": "regularization", "type": "requires"},
+    {"from": "bias_variance", "to": "regularization", "type": "requires"},
+    {"from": "linear_regression", "to": "logistic_regression", "type": "requires"},
+    {"from": "probability_basics", "to": "logistic_regression", "type": "requires"},
+    {"from": "supervised_learning", "to": "decision_trees", "type": "requires"},
+    {"from": "decision_trees", "to": "random_forests", "type": "requires"},
+    {"from": "regularization", "to": "random_forests", "type": "requires"},
+    {"from": "decision_trees", "to": "boosting", "type": "requires"},
+    {"from": "gradient_descent", "to": "boosting", "type": "requires"},
+    {"from": "linear_algebra_basics", "to": "svm", "type": "requires"},
+    {"from": "supervised_learning", "to": "svm", "type": "requires"},
+    {"from": "regularization", "to": "svm", "type": "requires"},
+    {"from": "supervised_learning", "to": "knn", "type": "requires"},
+    {"from": "unsupervised_learning", "to": "kmeans", "type": "requires"},
+    {"from": "eigenvalues", "to": "pca", "type": "requires"},
+    {"from": "unsupervised_learning", "to": "pca", "type": "requires"},
+    {"from": "data_manipulation", "to": "feature_engineering", "type": "requires"},
+    {"from": "statistics_basics", "to": "feature_engineering", "type": "requires"},
+    {"from": "data_manipulation", "to": "feature_scaling", "type": "requires"},
+    {"from": "logistic_regression", "to": "metrics_classification", "type": "requires"},
+    {"from": "train_test_split", "to": "metrics_classification", "type": "requires"},
+    {"from": "linear_regression", "to": "metrics_regression", "type": "requires"},
+    {"from": "train_test_split", "to": "metrics_regression", "type": "requires"},
+    {"from": "logistic_regression", "to": "neural_networks", "type": "requires"},
+    {"from": "matrix_operations", "to": "neural_networks", "type": "requires"},
+    {"from": "neural_networks", "to": "activation_functions", "type": "requires"},
+    {"from": "gradients", "to": "backpropagation", "type": "requires"},
+    {"from": "neural_networks", "to": "backpropagation", "type": "requires"},
+    {"from": "backpropagation", "to": "optimizers", "type": "requires"},
+    {"from": "gradient_descent", "to": "optimizers", "type": "requires"},
+    {"from": "neural_networks", "to": "cnn", "type": "requires"},
+    {"from": "feature_engineering", "to": "cnn", "type": "requires"},
+    {"from": "neural_networks", "to": "rnn", "type": "requires"},
+    {"from": "rnn", "to": "lstm", "type": "requires"},
+    {"from": "lstm", "to": "transformers", "type": "requires"},
+    {"from": "matrix_operations", "to": "transformers", "type": "requires"},
+    {"from": "neural_networks", "to": "dropout", "type": "requires"},
+    {"from": "regularization", "to": "dropout", "type": "requires"},
+    {"from": "neural_networks", "to": "batch_normalization", "type": "requires"},
+    {"from": "feature_scaling", "to": "batch_normalization", "type": "requires"},
+    {"from": "cross_validation", "to": "hyperparameter_tuning", "type": "requires"},
+    {"from": "metrics_classification", "to": "hyperparameter_tuning", "type": "requires"},
+    {"from": "bias_variance", "to": "model_selection", "type": "requires"},
+    {"from": "cross_validation", "to": "model_selection", "type": "requires"},
+    {"from": "hyperparameter_tuning", "to": "model_selection", "type": "requires"}
+  ]
+}
